@@ -37,6 +37,48 @@ const ZONE_OPTIONS = [
 	{ value: "south", label: "South" },
 ];
 
+interface PhraseOverlayProps {
+	Overlay: typeof Modal | typeof Drawer;
+	opener: string;
+	title: string;
+}
+
+function PhraseOverlay({ Overlay, opener, title }: PhraseOverlayProps) {
+	const [open, setOpen] = useState(false);
+	const [phrase, setPhrase] = useState("");
+
+	return (
+		<>
+			<button
+				type="button"
+				onClick={() => {
+					setOpen(true);
+				}}
+			>
+				{opener}
+			</button>
+			{/* Inline on purpose: a new onOpenChange identity per render, never a stable setter. */}
+			<Overlay
+				open={open}
+				title={title}
+				onOpenChange={(next) => {
+					setOpen(next);
+				}}
+			>
+				<label>
+					Phrase
+					<input
+						value={phrase}
+						onChange={(event) => {
+							setPhrase(event.target.value);
+						}}
+					/>
+				</label>
+			</Overlay>
+		</>
+	);
+}
+
 /**
  * Playwright-only overlay page. The examples app does not mount this.
  */
@@ -132,6 +174,8 @@ function OverlayFocusProof() {
 					<p>Shelf row</p>
 				</ContextMenu>
 			</Drawer>
+			<PhraseOverlay Overlay={Modal} opener="Open phrase modal" title="Phrase modal" />
+			<PhraseOverlay Overlay={Drawer} opener="Open phrase drawer" title="Phrase drawer" />
 			<p data-testid="queries">{queries.join("|")}</p>
 			<button
 				type="button"
