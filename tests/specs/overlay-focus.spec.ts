@@ -260,6 +260,25 @@ for (const entry of drawOrderCases) {
 	});
 }
 
+const phraseCases = [
+	{ title: "modal", opener: "Open phrase modal", dialog: "Phrase modal" },
+	{ title: "drawer", opener: "Open phrase drawer", dialog: "Phrase drawer" },
+] as const;
+
+for (const entry of phraseCases) {
+	test(`typing in a ${entry.title} keeps focus while the parent re-renders`, async ({ page }) => {
+		await page.goto("/");
+		await page.getByRole("button", { name: entry.opener }).click();
+		const dialog = page.getByRole("dialog", { name: entry.dialog });
+		await expect(dialog).toBeVisible();
+
+		const phrase = dialog.getByRole("textbox", { name: "Phrase" });
+		await phrase.pressSequentially("discard");
+		await expect(phrase).toBeFocused();
+		await expect(phrase).toHaveValue("discard");
+	});
+}
+
 const shellOrders = [
 	{
 		title: "rail then drawer",
