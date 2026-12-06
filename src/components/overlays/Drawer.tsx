@@ -114,7 +114,7 @@ function Drawer({
 			unlockScroll();
 			restoreFocus(restoreFocusRef.current);
 		};
-	}, [open, onOpenChange]);
+	}, [open]);
 
 	if (!open) {
 		return null;

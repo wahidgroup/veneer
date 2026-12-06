@@ -278,6 +278,38 @@ describe("Drawer", () => {
 		expect(invoker).toHaveFocus();
 	});
 
+	it("keeps focus in the input when the parent re-renders with a new onOpenChange", async () => {
+		const user = userEvent.setup();
+		function first(_open: boolean): void {
+			/* distinct identity from second */
+		}
+		function second(_open: boolean): void {
+			/* distinct identity from first */
+		}
+		function tree(onOpenChange: (open: boolean) => void) {
+			return (
+				<Drawer open title="Focus" onOpenChange={onOpenChange}>
+					<label>
+						Phrase
+						<input />
+					</label>
+				</Drawer>
+			);
+		}
+		const { rerender } = render(tree(first));
+
+		const phrase = screen.getByRole("textbox", { name: "Phrase" });
+		await user.type(phrase, "dis");
+
+		rerender(tree(second));
+
+		expect(phrase).toHaveFocus();
+
+		await user.keyboard("card");
+
+		expect(phrase).toHaveValue("discard");
+	});
+
 	it("has no accessibility violations when open", async () => {
 		await expectNoA11yViolations(
 			<Drawer open title="A11y" onOpenChange={noopOpenChange}>
